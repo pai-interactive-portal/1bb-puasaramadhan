@@ -1,0 +1,1590 @@
+<!doctype html>
+<html lang="id">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Boxing Battle: Puasa Ramadhan</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial Black', 'Arial', sans-serif;
+            background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+            overflow-x: hidden;
+            height: 100%;
+        }
+
+        html {
+            height: 100%;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        .container {
+            width: 100%;
+            height: 100%;
+            padding: 20px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Welcome Screen */
+        .welcome-screen {
+            text-align: center;
+            padding: 40px 20px;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .welcome-screen h1 {
+            font-size: 56px;
+            color: #ff4757;
+            margin-bottom: 10px;
+            text-shadow: 4px 4px 8px rgba(0,0,0,0.5);
+            animation: titlePunch 1s ease-in-out infinite alternate;
+            letter-spacing: 3px;
+        }
+
+        .welcome-screen p {
+            font-size: 22px;
+            color: #feca57;
+            margin-bottom: 40px;
+            font-weight: bold;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #ff4757 0%, #ff6348 100%);
+            color: white;
+            border: 4px solid #fff;
+            padding: 20px 60px;
+            font-size: 26px;
+            border-radius: 15px;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(255,71,87,0.5);
+            transition: all 0.3s ease;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 15px 35px rgba(255,71,87,0.7);
+        }
+
+        /* Fighter Selection */
+        .fighter-selection {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .selection-title {
+            text-align: center;
+            color: #feca57;
+            font-size: 36px;
+            margin-bottom: 30px;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.5);
+            text-transform: uppercase;
+        }
+
+        .players-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .player-section {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            border: 4px solid rgba(255,255,255,0.2);
+        }
+
+        .player-section.player1 {
+            border-color: #00d2ff;
+        }
+
+        .player-section.player2 {
+            border-color: #ff4757;
+        }
+
+        .player-section h2 {
+            color: #feca57;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 28px;
+            text-transform: uppercase;
+        }
+
+        .fighters-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .fighter-card {
+            background: rgba(255,255,255,0.15);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+        }
+
+        .fighter-card:hover {
+            transform: scale(1.1) rotate(5deg);
+            background: rgba(255,255,255,0.25);
+        }
+
+        .fighter-card.selected {
+            border-color: #feca57;
+            background: rgba(254,202,87,0.3);
+            transform: scale(1.1);
+            box-shadow: 0 0 20px rgba(254,202,87,0.6);
+        }
+
+        .fighter-icon {
+            font-size: 70px;
+            margin-bottom: 10px;
+            filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.5));
+        }
+
+        .fighter-name {
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .team-name-input {
+            width: 100%;
+            padding: 14px 20px;
+            font-size: 18px;
+            border: 3px solid rgba(255,255,255,0.4);
+            border-radius: 12px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            text-align: center;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .team-name-input::placeholder {
+            color: rgba(255,255,255,0.6);
+        }
+
+        .team-name-input:focus {
+            outline: none;
+            border-color: #feca57;
+            background: rgba(255,255,255,0.3);
+        }
+
+        .ready-btn {
+            display: block;
+            margin: 30px auto 0;
+            background: linear-gradient(135deg, #feca57 0%, #ff9ff3 100%);
+            color: #1a1a2e;
+            border: 4px solid #fff;
+            padding: 18px 70px;
+            font-size: 24px;
+            border-radius: 15px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(254,202,87,0.5);
+            transition: all 0.3s ease;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .ready-btn:hover:not(:disabled) {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 12px 30px rgba(254,202,87,0.7);
+        }
+
+        .ready-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Countdown Screen */
+        .countdown-screen {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .countdown-number {
+            font-size: 180px;
+            color: #ff4757;
+            font-weight: bold;
+            text-shadow: 6px 6px 12px rgba(0,0,0,0.7);
+            animation: countdownPulse 1s ease-in-out infinite;
+            margin-bottom: 40px;
+        }
+
+        .countdown-fighters {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 60px;
+            margin-top: 30px;
+        }
+
+        .countdown-fighter {
+            text-align: center;
+        }
+
+        .countdown-avatar {
+            font-size: 120px;
+            margin-bottom: 15px;
+            animation: fighterBounce 0.6s ease-in-out infinite;
+        }
+
+        .countdown-name {
+            color: #feca57;
+            font-size: 32px;
+            font-weight: bold;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.5);
+        }
+
+        .countdown-vs {
+            font-size: 70px;
+            color: #ff4757;
+            font-weight: bold;
+            text-shadow: 4px 4px 8px rgba(0,0,0,0.5);
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        /* Battle Screen */
+        .battle-screen {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .split-screen {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 250px;
+            height: 100%;
+        }
+
+        .player-panel {
+            background: rgba(255,255,255,0.08);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .player-panel.player1 {
+            border: 4px solid rgba(0,210,255,0.5);
+        }
+
+        .player-panel.player2 {
+            border: 4px solid rgba(255,71,87,0.5);
+        }
+
+        .battle-arena {
+            text-align: center;
+            margin-bottom: 20px;
+            position: relative;
+            min-height: 200px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 15px;
+            padding: 20px;
+            border: 2px solid rgba(255,255,255,0.1);
+        }
+
+        .fighter-name {
+            color: #feca57;
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+        }
+
+        .health-container {
+            position: relative;
+            height: 35px;
+            background: rgba(0,0,0,0.5);
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 15px;
+            border: 3px solid rgba(255,255,255,0.3);
+        }
+
+        .health-bar {
+            background: linear-gradient(90deg, #00d2ff 0%, #3a7bd5 100%);
+            height: 100%;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+            position: relative;
+        }
+
+        .health-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: healthShine 2s ease-in-out infinite;
+        }
+
+        .fighter-avatar {
+            font-size: 80px;
+            margin: 20px 0;
+            filter: drop-shadow(3px 3px 6px rgba(0,0,0,0.5));
+            transition: all 0.3s ease;
+        }
+
+        .fighter-avatar.punch {
+            animation: punchEffect 0.5s ease;
+        }
+
+        .fighter-avatar.hit {
+            animation: hitEffect 0.5s ease;
+        }
+
+        .score {
+            color: #feca57;
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .question-container {
+            background: rgba(255,255,255,0.12);
+            backdrop-filter: blur(5px);
+            border-radius: 15px;
+            padding: 20px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+
+        .question-number {
+            color: #ff4757;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .question-text {
+            color: white;
+            font-size: 18px;
+            margin-bottom: 20px;
+            line-height: 1.5;
+            flex-grow: 1;
+        }
+
+        .answers-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .answer-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 3px solid rgba(255,255,255,0.4);
+            padding: 16px;
+            font-size: 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .answer-btn:hover:not(:disabled) {
+            background: rgba(255,255,255,0.35);
+            transform: translateX(5px);
+            border-color: #feca57;
+        }
+
+        .answer-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        .answer-btn.correct {
+            background: rgba(0,210,255,0.6);
+            border-color: #00d2ff;
+            animation: correctPunch 0.5s ease;
+        }
+
+        .answer-btn.wrong {
+            background: rgba(255,71,87,0.6);
+            border-color: #ff4757;
+            animation: wrongShake 0.5s ease;
+        }
+
+        /* Impact Effects */
+        .impact-effect {
+            position: absolute;
+            font-size: 50px;
+            animation: impactBurst 0.6s ease-out forwards;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .damage-text {
+            position: absolute;
+            top: 30%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 40px;
+            color: #ff4757;
+            font-weight: bold;
+            animation: damageFloat 1s ease-out forwards;
+            pointer-events: none;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+        }
+
+        /* Result Screen */
+        .result-screen {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .result-title {
+            font-size: 52px;
+            color: #feca57;
+            margin-bottom: 20px;
+            text-shadow: 4px 4px 8px rgba(0,0,0,0.5);
+            text-transform: uppercase;
+        }
+
+        .winner-avatar {
+            font-size: 160px;
+            margin: 30px 0;
+            animation: victory 1s ease-in-out infinite;
+            filter: drop-shadow(4px 4px 8px rgba(0,0,0,0.5));
+        }
+
+        .trophy {
+            font-size: 120px;
+            margin: 20px 0;
+            animation: trophySpin 2s ease-in-out infinite;
+        }
+
+        .final-scores {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 35px;
+            margin: 30px auto;
+            max-width: 550px;
+            border: 3px solid rgba(255,255,255,0.3);
+        }
+
+        .final-score-item {
+            color: white;
+            font-size: 26px;
+            margin: 18px 0;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #ff4757 0%, #ff6348 100%);
+            color: white;
+            border: 4px solid #fff;
+            padding: 20px 60px;
+            font-size: 26px;
+            border-radius: 15px;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(255,71,87,0.5);
+            transition: all 0.3s ease;
+            font-weight: bold;
+            margin-top: 20px;
+            text-transform: uppercase;
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 15px 35px rgba(255,71,87,0.7);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes titlePunch {
+            from { transform: scale(1); }
+            to { transform: scale(1.05); }
+        }
+
+        @keyframes fighterBounce {
+            0%, 100% { transform: translateY(0) rotate(-5deg); }
+            50% { transform: translateY(-10px) rotate(5deg); }
+        }
+
+        @keyframes countdownPulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.15); opacity: 0.8; }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+        }
+
+        @keyframes punchEffect {
+            0% { transform: translateX(0) scale(1); }
+            50% { transform: translateX(20px) scale(1.2) rotate(15deg); }
+            100% { transform: translateX(0) scale(1); }
+        }
+
+        @keyframes hitEffect {
+            0%, 100% { transform: translateX(0) rotate(0deg); }
+            25% { transform: translateX(-15px) rotate(-10deg); }
+            75% { transform: translateX(15px) rotate(10deg); }
+        }
+
+        @keyframes impactBurst {
+            0% { 
+                opacity: 1; 
+                transform: translate(0, 0) scale(1) rotate(0deg);
+            }
+            100% { 
+                opacity: 0; 
+                transform: translate(-30px, -40px) scale(2) rotate(45deg);
+            }
+        }
+
+        @keyframes damageFloat {
+            0% { 
+                opacity: 1; 
+                transform: translate(-50%, -50%) scale(1);
+            }
+            100% { 
+                opacity: 0; 
+                transform: translate(-50%, -100px) scale(1.5);
+            }
+        }
+
+        @keyframes healthShine {
+            0%, 100% { transform: translateX(-100%); }
+            50% { transform: translateX(100%); }
+        }
+
+        @keyframes victory {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.1) rotate(-10deg); }
+            75% { transform: scale(1.1) rotate(10deg); }
+        }
+
+        @keyframes trophySpin {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(20deg) scale(1.15); }
+        }
+
+        @keyframes correctPunch {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); box-shadow: 0 0 25px rgba(0,210,255,0.8); }
+        }
+
+        @keyframes wrongShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-12px); }
+            75% { transform: translateX(12px); }
+        }
+
+        @media (max-width: 768px) {
+            .players-container,
+            .split-screen {
+                grid-template-columns: 1fr;
+            }
+
+            .welcome-screen h1 {
+                font-size: 36px;
+            }
+
+            .fighter-icon {
+                font-size: 60px;
+            }
+
+            .winner-avatar {
+                font-size: 120px;
+            }
+
+            .question-text {
+                font-size: 16px;
+            }
+
+            .answer-btn {
+                font-size: 14px;
+                padding: 14px;
+            }
+        }
+    
+html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.container {
+    max-width: 1000px;
+    width: 100%;
+    height: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+}
+
+
+/* Memberi jarak lebih jauh antar petarung */
+#player1 {
+  left: 20% !important;
+}
+
+#player2 {
+  right: 20% !important;
+}
+
+/* Jika menggunakan flexbox di stage */
+.fight-stage, .battle-stage, .arena, .ring {
+  display: flex;
+  justify-content: space-between !important;
+  align-items: flex-end;
+  padding: 0 80px !important; /* beri ruang kiri-kanan */
+}
+
+
+/* Memberi jarak antar kartu petarung */
+.fight-container,
+.fighters,
+.arena,
+.battle-stage {
+  display: flex;
+  justify-content: center;
+  gap: 60px; /* jarak antar petarung */
+  flex-wrap: wrap;
+}
+
+/* Tambah padding agar tidak mepet sisi layar */
+.fight-container {
+  padding: 40px 20px;
+}
+
+</style>
+  <style>@view-transition { navigation: auto; }
+html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.container {
+    max-width: 1000px;
+    width: 100%;
+    height: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+}
+
+
+/* Memberi jarak lebih jauh antar petarung */
+#player1 {
+  left: 20% !important;
+}
+
+#player2 {
+  right: 20% !important;
+}
+
+/* Jika menggunakan flexbox di stage */
+.fight-stage, .battle-stage, .arena, .ring {
+  display: flex;
+  justify-content: space-between !important;
+  align-items: flex-end;
+  padding: 0 80px !important; /* beri ruang kiri-kanan */
+}
+
+
+/* Memberi jarak antar kartu petarung */
+.fight-container,
+.fighters,
+.arena,
+.battle-stage {
+  display: flex;
+  justify-content: center;
+  gap: 60px; /* jarak antar petarung */
+  flex-wrap: wrap;
+}
+
+/* Tambah padding agar tidak mepet sisi layar */
+.fight-container {
+  padding: 40px 20px;
+}
+
+</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="container"><!-- Welcome Screen -->
+   <div class="welcome-screen" id="welcomeScreen">
+    <h1 id="gameTitle">⚡ BOXING BATTLE ⚡</h1>
+    <p id="gameSubtitle">Tema: Puasa Ramadan</p><button class="start-btn" id="startBtn">Mulai Bertarung</button>
+   </div><!-- Fighter Selection -->
+   <div class="fighter-selection" id="fighterSelection">
+    <h1 class="selection-title">Pilih Petarungmu!</h1>
+    <div class="players-container">
+     <div class="player-section player1">
+      <h2>Petarung 1</h2>
+      <div style="margin-bottom: 20px;"><input type="text" id="player1Name" class="team-name-input" placeholder="Masukkan Nama Petarung" maxlength="20">
+      </div>
+      <div class="fighters-grid" id="player1Fighters"></div>
+     </div>
+     <div class="player-section player2">
+      <h2>Petarung 2</h2>
+      <div style="margin-bottom: 20px;"><input type="text" id="player2Name" class="team-name-input" placeholder="Masukkan Nama Petarung" maxlength="20">
+      </div>
+      <div class="fighters-grid" id="player2Fighters"></div>
+     </div>
+    </div><button class="ready-btn" id="readyBtn" disabled>Siap Bertarung</button>
+   </div><!-- Countdown Screen -->
+   <div class="countdown-screen" id="countdownScreen">
+    <div class="countdown-number" id="countdownNumber">
+     3
+    </div>
+    <div class="countdown-fighters">
+     <div class="countdown-fighter">
+      <div class="countdown-avatar" id="countdownAvatar1"></div>
+      <div class="countdown-name" id="countdownName1"></div>
+     </div>
+     <div class="countdown-vs">
+      VS
+     </div>
+     <div class="countdown-fighter">
+      <div class="countdown-avatar" id="countdownAvatar2"></div>
+      <div class="countdown-name" id="countdownName2"></div>
+     </div>
+    </div>
+   </div><!-- Battle Screen -->
+   <div class="battle-screen" id="battleScreen">
+    <div class="split-screen"><!-- Player 1 Panel -->
+     <div class="player-panel player1">
+      <div class="battle-arena">
+       <div class="fighter-name" id="fighter1Name">
+        Petarung 1
+       </div>
+       <div class="health-container">
+        <div class="health-bar" id="health1"><span id="health1Text">100 HP</span>
+        </div>
+       </div>
+       <div class="fighter-avatar" id="avatar1"></div>
+       <div class="score">
+        Skor: <span id="score1">0</span>
+       </div>
+      </div>
+      <div class="question-container">
+       <div class="question-number" id="questionNumber1">
+        Pertanyaan 1 dari 10
+       </div>
+       <div class="question-text" id="questionText1"></div>
+       <div class="answers-grid" id="answersGrid1"></div>
+      </div>
+     </div><!-- Player 2 Panel -->
+     <div class="player-panel player2">
+      <div class="battle-arena">
+       <div class="fighter-name" id="fighter2Name">
+        Petarung 2
+       </div>
+       <div class="health-container">
+        <div class="health-bar" id="health2"><span id="health2Text">100 HP</span>
+        </div>
+       </div>
+       <div class="fighter-avatar" id="avatar2"></div>
+       <div class="score">
+        Skor: <span id="score2">0</span>
+       </div>
+      </div>
+      <div class="question-container">
+       <div class="question-number" id="questionNumber2">
+        Pertanyaan 1 dari 10
+       </div>
+       <div class="question-text" id="questionText2"></div>
+       <div class="answers-grid" id="answersGrid2"></div>
+      </div>
+     </div>
+    </div>
+   </div><!-- Result Screen -->
+   <div class="result-screen" id="resultScreen">
+    <h1 class="result-title" id="resultTitle">Pemenang!</h1>
+    <div class="trophy">
+     🏆
+    </div>
+    <div class="winner-avatar" id="winnerAvatar"></div>
+    <div class="final-scores">
+     <div class="final-score-item" id="finalScore1">
+      Petarung 1: 0 poin
+     </div>
+     <div class="final-score-item" id="finalScore2">
+      Petarung 2: 0 poin
+     </div>
+    </div><button class="restart-btn" id="restartBtn">Bertarung Lagi</button>
+   </div>
+  </div>
+  <script>
+        const defaultConfig = {
+            game_title: "⚡ BOXING BATTLE ⚡",
+            game_subtitle: "Tema: Puasa Ramadan",
+            start_button_text: "Mulai Bertarung",
+            background_color: "#1a1a2e",
+            secondary_surface_color: "#16213e",
+            text_color: "#feca57",
+            primary_action_color: "#ff4757",
+            secondary_action_color: "#00d2ff"
+        };
+
+        const fighters = [
+            { icon: "👨‍⚕️", name: "Dokter" },
+            { icon: "👨‍🚒", name: "Damkar" },
+            { icon: "👨‍🏫", name: "Guru" },
+            { icon: "👨‍🍳", name: "Koki" },
+            { icon: "👨‍✈️", name: "Pilot" },
+            { icon: "👨‍🔧", name: "Mekanik" }
+        ];
+
+        const questions = [
+            // Pengertian Puasa
+            {
+                question: "Puasa artinya...",
+                answers: ["Menahan diri", "Meminta tolong", "Belajar lapar", "Panggilan hati"],
+                correct: 0
+            },
+            {
+                question: "Puasa dilakukan mulai dari terbit fajar sampai...",
+                answers: ["Terbenamnya matahari", "Hilangnya awan", "Munculnya pelangi", "Munculnya bulan"],
+                correct: 0
+            },
+            {
+                question: "Bulan puasa umat Islam disebut bulan...",
+                answers: ["Ramadhn", "Syawal", "Muharram", "Rajab"],
+                correct: 0
+            },
+            {
+                question: "Puasa Ramadan wajib dilakukan selama ... hari",
+                answers: ["29/30 hari", "20 hari", "15 hari", "40 hari"],
+                correct: 0
+            },
+            {
+                question: "Puasa adalah rukun Islam yang ke...",
+                answers: ["Empat", "Dua", "Tiga", "Lima"],
+                correct: 0
+            },
+            // Waktu Puasa
+            {
+                question: "Makan sebelum memulai puasa disebut...",
+                answers: ["Sahur", "Berbuka", "Sarapan", "Makan siang"],
+                correct: 0
+            },
+            {
+                question: "Membatalkan puasa di petang hari disebut ...",
+                answers: ["Berbuka", "Sahur", "Makan malam", "Sarapan"],
+                correct: 0
+            },
+            {
+                question: "Waktu sahur dilakukan saat...",
+                answers: ["Sebelum Subuh", "Siang hari", "Sore hari", "Malam hari"],
+                correct: 0
+            },
+            {
+                question: "Waktu berbuka puasa adalah saat...",
+                answers: ["Adzan Maghrib", "Adzan Subuh", "Adzan Dzuhur", "Adzan Isya"],
+                correct: 0
+            },
+            {
+                question: "Saat berpuasa, sebaiknya kita menyegerakan ...",
+                answers: ["Berbuka", "Tidur", "Main", "Nonton TV"],
+                correct: 0
+            },
+            // Niat dan Doa
+            {
+                question: "Sebelum puasa, kita harus...",
+                answers: ["Berniat", "Tidur", "Main", "Makan banyak"],
+                correct: 0
+            },
+            {
+                question: "Niat puasa dilakukan di waktu...",
+                answers: ["Sahur", "Siang hari", "Sore hari", "Pagi hari"],
+                correct: 0
+            },
+            {
+                question: "Saat berbuka puasa, kita membaca doa...",
+                answers: ["Berbuka puasa", "Makan", "Tidur", "Belajar"],
+                correct: 0
+            },
+            {
+                question: "Niat puasa harus ada di...",
+                answers: ["Hati", "Mulut", "Tangan", "Kaki"],
+                correct: 0
+            },
+            {
+                question: "Yang paling utama dalam berpuasa adalah ...",
+                answers: ["Niat yang ikhlas", "Makan enak", "Tidur banyak", "Main game"],
+                correct: 0
+            },
+            // Hal yang Membatalkan Puasa
+            {
+                question: "Yang membatalkan puasa adalah ...",
+                answers: ["Makan dan minum dengan sengaja", "Berkeringat", "Mandi", "Belajar"],
+                correct: 0
+            },
+            {
+                question: "Saat puasa, kita tidak boleh ...",
+                answers: ["Makan dan minum", "Shalat", "Belajar", "Membantu orang tua"],
+                correct: 0
+            },
+            {
+                question: "Menelan makanan dengan sengaja saat puasa akan ...",
+                answers: ["Membatalkan puasa", "Tidak apa-apa", "Menambah pahala", "Biasa saja"],
+                correct: 0
+            },
+            {
+                question: "Jika tidak sengaja makan saat puasa, maka puasanya ...",
+                answers: ["Tidak batal", "Batal", "Harus diulang", "Harus bayar denda"],
+                correct: 0
+            },
+            {
+                question: "Minum obat saat sakit di siang hari akan ... puasa",
+                answers: ["Membatalkan", "Tidak membatalkan", "Menambah pahala", "Biasa saja"],
+                correct: 0
+            },
+            // Adab dan Perilaku Saat Puasa
+            {
+                question: "Saat puasa, kita harus menjaga ...",
+                answers: ["Perkataan dan perbuatan", "Mainan", "Uang jajan", "Buku"],
+                correct: 0
+            },
+            {
+                question: "Orang yang berpuasa harus menahan ...",
+                answers: ["Amarah", "Tawa", "Senyum", "Belajar"],
+                correct: 0
+            },
+            {
+                question: "Saat puasa, kita tidak boleh ...",
+                answers: ["Berbohong", "Shalat", "Mengaji", "Membantu"],
+                correct: 0
+            },
+            {
+                question: "Berbuat baik saat puasa akan mendapat pahala yang ...",
+                answers: ["Berlipat ganda", "Sedikit", "Biasa saja", "Tidak ada"],
+                correct: 0
+            },
+            {
+                question: "Jika ada yang mengganggu saat puasa, kita harus ...",
+                answers: ["Sabar", "Marah", "Membalas", "Menangis"],
+                correct: 0
+            },
+            // Manfaat dan Hikmah Puasa
+            {
+                question: "Puasa mengajarkan kita untuk ...",
+                answers: ["Bersabar", "Malas", "Sombong", "Egois"],
+                correct: 0
+            },
+            {
+                question: "Dengan berpuasa, kita belajar merasakan ...",
+                answers: ["Lapar seperti orang miskin", "Kenyang", "Senang", "Marah"],
+                correct: 0
+            },
+            {
+                question: "Puasa dapat membuat tubuh kita lebih ...",
+                answers: ["Sehat", "Sakit", "Lemah", "Lelah"],
+                correct: 0
+            },
+            {
+                question: "Puasa mengajarkan kita untuk lebih ... kepada Allah",
+                answers: ["Taat", "Malas", "Lupa", "Cuek"],
+                correct: 0
+            },
+            {
+                question: "Orang yang berpuasa akan mendapat ...",
+                answers: ["Pahala dari Allah", "Uang", "Mainan", "Hadiah"],
+                correct: 0
+            },
+            // Ibadah di Bulan Ramadan
+            {
+                question: "Di bulan Ramadan, kita dianjurkan untuk banyak ...",
+                answers: ["Beribadah", "Main", "Tidur", "Nonton TV"],
+                correct: 0
+            },
+            {
+                question: "Shalat malam di bulan Ramadan disebut shalat ...",
+                answers: ["Tarawih", "Subuh", "Dzuhur", "Ashar"],
+                correct: 0
+            },
+            {
+                question: "Di bulan Ramadan, kita dianjurkan banyak membaca ...",
+                answers: ["Al-Quran", "Komik", "Novel", "Majalah"],
+                correct: 0
+            },
+            {
+                question: "Memberi makan orang yang berpuasa disebut ...",
+                answers: ["Memberi takjil", "Bersedekah", "Berinfaq", "Berzakat"],
+                correct: 0
+            },
+            {
+                question: "Malam yang lebih baik dari 1000 bulan disebut malam ...",
+                answers: ["Lailatul Qadar", "Jumat", "Minggu", "Senin"],
+                correct: 0
+            },
+            // Makanan dan Minuman Berbuka
+            {
+                question: "Rasulullah menganjurkan berbuka dengan ...",
+                answers: ["Kurma", "Nasi", "Roti", "Mie"],
+                correct: 0
+            },
+            {
+                question: "Saat berbuka, sebaiknya kita minum ...",
+                answers: ["Air putih", "Es krim", "Soda", "Kopi"],
+                correct: 0
+            },
+            {
+                question: "Saat berbuka, kita tidak boleh makan terlalu ...",
+                answers: ["Banyak", "Sedikit", "Cepat", "Lambat"],
+                correct: 0
+            },
+            {
+                question: "Makanan untuk berbuka sebaiknya yang ...",
+                answers: ["Bergizi dan sehat", "Manis saja", "Asin saja", "Pedas saja"],
+                correct: 0
+            },
+            {
+                question: "Sebelum makan sahur dan berbuka, kita harus ...",
+                answers: ["Berdoa", "Langsung makan", "Main dulu", "Tidur"],
+                correct: 0
+            },
+            // Orang yang Wajib dan Boleh Tidak Puasa
+            {
+                question: "Anak kecil yang belum baligh ... wajib puasa",
+                answers: ["Belum", "Sudah", "Harus", "Wajib"],
+                correct: 0
+            },
+            {
+                question: "Orang sakit boleh ... puasa",
+                answers: ["Tidak berpuasa", "Harus puasa", "Wajib puasa", "Dilarang puasa"],
+                correct: 0
+            },
+            {
+                question: "Jika sakit dan tidak puasa, maka harus ... di hari lain",
+                answers: ["Mengganti", "Tidak usah", "Bayar uang", "Beli makanan"],
+                correct: 0
+            },
+            {
+                question: "Orang yang sedang bepergian jauh boleh ...",
+                answers: ["Tidak berpuasa", "Harus puasa", "Dilarang puasa", "Wajib puasa"],
+                correct: 0
+            },
+            {
+                question: "Anak-anak dianjurkan ... puasa sejak kecil",
+                answers: ["Berlatih", "Tidak usah", "Dilarang", "Dipaksa"],
+                correct: 0
+            },
+            // Hari Raya Idul Fitri
+            {
+                question: "Setelah bulan Ramadan, ada Hari Raya ...",
+                answers: ["Idul Fitri", "Idul Adha", "Maulid Nabi", "Isra Miraj"],
+                correct: 0
+            },
+            {
+                question: "Idul Fitri jatuh pada tanggal 1 bulan ...",
+                answers: ["Syawal", "Ramadan", "Muharram", "Rajab"],
+                correct: 0
+            },
+            {
+                question: "Pada hari Idul Fitri, kita melaksanakan shalat ...",
+                answers: ["Idul Fitri", "Subuh", "Dzuhur", "Tarawih"],
+                correct: 0
+            },
+            {
+                question: "Sebelum shalat Idul Fitri, kita harus membayar ...",
+                answers: ["Zakat Fitrah", "Zakat Mal", "Infaq", "Sedekah"],
+                correct: 0
+            },
+            {
+                question: "Idul Fitri disebut juga hari raya ...",
+                answers: ["Lebaran", "Kurban", "Haji", "Puasa"],
+                correct: 0
+            }
+        ];
+
+        let gameState = {
+            player1Fighter: null,
+            player2Fighter: null,
+            player1Name: "Petarung 1",
+            player2Name: "Petarung 2",
+            currentQuestion: 0,
+            scores: [0, 0],
+            health: [100, 100],
+            questionsAsked: [],
+            player1Questions: [],
+            player2Questions: [],
+            player1Answered: false,
+            player2Answered: false
+        };
+
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        function initGame() {
+            document.getElementById('startBtn').addEventListener('click', showFighterSelection);
+            document.getElementById('readyBtn').addEventListener('click', startBattle);
+            document.getElementById('restartBtn').addEventListener('click', restartGame);
+            
+            renderFighterSelection();
+        }
+
+        function renderFighterSelection() {
+            const player1Grid = document.getElementById('player1Fighters');
+            const player2Grid = document.getElementById('player2Fighters');
+            
+            player1Grid.innerHTML = '';
+            player2Grid.innerHTML = '';
+            
+            fighters.forEach((fighter, index) => {
+                const card1 = createFighterCard(fighter, 1, index);
+                const card2 = createFighterCard(fighter, 2, index);
+                player1Grid.appendChild(card1);
+                player2Grid.appendChild(card2);
+            });
+        }
+
+        function createFighterCard(fighter, player, index) {
+            const card = document.createElement('div');
+            card.className = 'fighter-card';
+            card.innerHTML = `
+                <div class="fighter-icon">${fighter.icon}</div>
+                <div class="fighter-name">${fighter.name}</div>
+            `;
+            
+            card.addEventListener('click', () => selectFighter(player, index, card));
+            return card;
+        }
+
+        function selectFighter(player, index, card) {
+            const gridId = player === 1 ? 'player1Fighters' : 'player2Fighters';
+            const grid = document.getElementById(gridId);
+            const cards = grid.querySelectorAll('.fighter-card');
+            
+            cards.forEach(c => c.classList.remove('selected'));
+            card.classList.add('selected');
+            
+            if (player === 1) {
+                gameState.player1Fighter = fighters[index];
+            } else {
+                gameState.player2Fighter = fighters[index];
+            }
+            
+            checkReadyButton();
+        }
+
+        function checkReadyButton() {
+            const readyBtn = document.getElementById('readyBtn');
+            if (gameState.player1Fighter && gameState.player2Fighter) {
+                readyBtn.disabled = false;
+            }
+        }
+
+        function showFighterSelection() {
+            document.getElementById('welcomeScreen').style.display = 'none';
+            document.getElementById('fighterSelection').style.display = 'block';
+        }
+
+        function startBattle() {
+            const name1 = document.getElementById('player1Name').value.trim();
+            const name2 = document.getElementById('player2Name').value.trim();
+            gameState.player1Name = name1 || "Petarung 1";
+            gameState.player2Name = name2 || "Petarung 2";
+            
+            document.getElementById('fighterSelection').style.display = 'none';
+            document.getElementById('countdownScreen').style.display = 'block';
+            
+            document.getElementById('countdownAvatar1').textContent = gameState.player1Fighter.icon;
+            document.getElementById('countdownAvatar2').textContent = gameState.player2Fighter.icon;
+            document.getElementById('countdownName1').textContent = gameState.player1Name;
+            document.getElementById('countdownName2').textContent = gameState.player2Name;
+            
+            let count = 3;
+            const countdownInterval = setInterval(() => {
+                count--;
+                if (count > 0) {
+                    document.getElementById('countdownNumber').textContent = count;
+                } else {
+                    document.getElementById('countdownNumber').textContent = 'FIGHT!';
+                    setTimeout(() => {
+                        clearInterval(countdownInterval);
+                        document.getElementById('countdownScreen').style.display = 'none';
+                        document.getElementById('battleScreen').style.display = 'block';
+                        initializeBattle();
+                    }, 500);
+                }
+            }, 1000);
+        }
+
+        function initializeBattle() {
+            document.getElementById('avatar1').textContent = gameState.player1Fighter.icon;
+            document.getElementById('avatar2').textContent = gameState.player2Fighter.icon;
+            document.getElementById('fighter1Name').textContent = gameState.player1Name;
+            document.getElementById('fighter2Name').textContent = gameState.player2Name;
+            
+            gameState.questionsAsked = shuffleArray([...questions]).slice(0, 10);
+            
+            gameState.player1Questions = gameState.questionsAsked.map(q => ({
+                ...q,
+                answers: shuffleArray([...q.answers]),
+                correctAnswer: q.answers[q.correct]
+            }));
+            
+            const shuffledOrder = shuffleArray([...Array(10).keys()]);
+            gameState.player2Questions = shuffledOrder.map(i => {
+                const q = gameState.questionsAsked[i];
+                return {
+                    ...q,
+                    answers: shuffleArray([...q.answers]),
+                    correctAnswer: q.answers[q.correct]
+                };
+            });
+            
+            gameState.currentQuestion = 0;
+            gameState.scores = [0, 0];
+            gameState.health = [100, 100];
+            gameState.player1Answered = false;
+            gameState.player2Answered = false;
+            
+            updateHealth();
+            showQuestion();
+        }
+
+        function showQuestion() {
+            if (gameState.currentQuestion >= 10) {
+                setTimeout(() => {
+                    document.getElementById('battleScreen').style.display = 'none';
+                    showResults();
+                }, 1000);
+                return;
+            }
+            
+            gameState.player1Answered = false;
+            gameState.player2Answered = false;
+            
+            const q1 = gameState.player1Questions[gameState.currentQuestion];
+            document.getElementById('questionNumber1').textContent = `Pertanyaan ${gameState.currentQuestion + 1} dari 10`;
+            document.getElementById('questionText1').textContent = q1.question;
+            
+            const answersGrid1 = document.getElementById('answersGrid1');
+            answersGrid1.innerHTML = '';
+            
+            q1.answers.forEach((answer) => {
+                const btn = document.createElement('button');
+                btn.className = 'answer-btn';
+                btn.textContent = answer;
+                btn.addEventListener('click', () => checkAnswer(1, answer, btn, q1.correctAnswer));
+                answersGrid1.appendChild(btn);
+            });
+            
+            const q2 = gameState.player2Questions[gameState.currentQuestion];
+            document.getElementById('questionNumber2').textContent = `Pertanyaan ${gameState.currentQuestion + 1} dari 10`;
+            document.getElementById('questionText2').textContent = q2.question;
+            
+            const answersGrid2 = document.getElementById('answersGrid2');
+            answersGrid2.innerHTML = '';
+            
+            q2.answers.forEach((answer) => {
+                const btn = document.createElement('button');
+                btn.className = 'answer-btn';
+                btn.textContent = answer;
+                btn.addEventListener('click', () => checkAnswer(2, answer, btn, q2.correctAnswer));
+                answersGrid2.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(player, selectedAnswer, btn, correctAnswer) {
+            if (player === 1 && gameState.player1Answered) return;
+            if (player === 2 && gameState.player2Answered) return;
+            
+            const gridId = player === 1 ? 'answersGrid1' : 'answersGrid2';
+            const allButtons = document.getElementById(gridId).querySelectorAll('.answer-btn');
+            
+            allButtons.forEach(b => b.disabled = true);
+            
+            const isCorrect = selectedAnswer === correctAnswer;
+            
+            if (isCorrect) {
+                btn.classList.add('correct');
+                gameState.scores[player - 1]++;
+                updateScore();
+                performAttack(player);
+            } else {
+                btn.classList.add('wrong');
+                allButtons.forEach(b => {
+                    if (b.textContent === correctAnswer) {
+                        b.classList.add('correct');
+                    }
+                });
+            }
+            
+            if (player === 1) {
+                gameState.player1Answered = true;
+            } else {
+                gameState.player2Answered = true;
+            }
+            
+            if (gameState.player1Answered && gameState.player2Answered) {
+                setTimeout(() => {
+                    gameState.currentQuestion++;
+                    showQuestion();
+                }, 2000);
+            }
+        }
+
+        function updateScore() {
+            document.getElementById('score1').textContent = gameState.scores[0];
+            document.getElementById('score2').textContent = gameState.scores[1];
+        }
+
+        function performAttack(attacker) {
+            const defender = attacker === 1 ? 2 : 1;
+            
+            const attackerAvatar = document.getElementById(`avatar${attacker}`);
+            const defenderAvatar = document.getElementById(`avatar${defender}`);
+            
+            attackerAvatar.classList.add('punch');
+            
+            setTimeout(() => {
+                defenderAvatar.classList.add('hit');
+                gameState.health[defender - 1] = Math.max(0, gameState.health[defender - 1] - 10);
+                updateHealth();
+                createImpactEffect(defender);
+                createDamageText(defender);
+                
+                setTimeout(() => {
+                    attackerAvatar.classList.remove('punch');
+                    defenderAvatar.classList.remove('hit');
+                }, 500);
+            }, 250);
+        }
+
+        function updateHealth() {
+            const health1 = Math.max(0, gameState.health[0]);
+            const health2 = Math.max(0, gameState.health[1]);
+            
+            document.getElementById('health1').style.width = health1 + '%';
+            document.getElementById('health1Text').textContent = health1 + ' HP';
+            
+            document.getElementById('health2').style.width = health2 + '%';
+            document.getElementById('health2Text').textContent = health2 + ' HP';
+        }
+
+        function createImpactEffect(player) {
+            const arena = document.getElementById(`avatar${player}`).parentElement;
+            
+            const impact = document.createElement('div');
+            impact.className = 'impact-effect';
+            impact.textContent = '💥';
+            impact.style.left = '50%';
+            impact.style.top = '40%';
+            arena.appendChild(impact);
+            
+            setTimeout(() => {
+                impact.remove();
+            }, 600);
+        }
+
+        function createDamageText(player) {
+            const arena = document.getElementById(`avatar${player}`).parentElement;
+            
+            const damage = document.createElement('div');
+            damage.className = 'damage-text';
+            damage.textContent = '-10 HP';
+            arena.appendChild(damage);
+            
+            setTimeout(() => {
+                damage.remove();
+            }, 1000);
+        }
+
+        function showResults() {
+            document.getElementById('resultScreen').style.display = 'block';
+            
+            const winner = gameState.scores[0] > gameState.scores[1] ? 1 : 
+                          gameState.scores[0] < gameState.scores[1] ? 2 : 0;
+            
+            if (winner === 0) {
+                document.getElementById('resultTitle').textContent = 'SERI!';
+                document.getElementById('winnerAvatar').textContent = '🤝';
+            } else {
+                const winnerName = winner === 1 ? gameState.player1Name : gameState.player2Name;
+                document.getElementById('resultTitle').textContent = `${winnerName} MENANG!`;
+                document.getElementById('winnerAvatar').textContent = 
+                    winner === 1 ? gameState.player1Fighter.icon : gameState.player2Fighter.icon;
+            }
+            
+            document.getElementById('finalScore1').textContent = `${gameState.player1Name}: ${gameState.scores[0]} poin`;
+            document.getElementById('finalScore2').textContent = `${gameState.player2Name}: ${gameState.scores[1]} poin`;
+        }
+
+        function restartGame() {
+            gameState = {
+                player1Fighter: null,
+                player2Fighter: null,
+                player1Name: "Petarung 1",
+                player2Name: "Petarung 2",
+                currentQuestion: 0,
+                scores: [0, 0],
+                health: [100, 100],
+                questionsAsked: [],
+                player1Questions: [],
+                player2Questions: [],
+                player1Answered: false,
+                player2Answered: false
+            };
+            
+            document.getElementById('resultScreen').style.display = 'none';
+            document.getElementById('welcomeScreen').style.display = 'block';
+            document.getElementById('readyBtn').disabled = true;
+            
+            document.getElementById('health1').style.width = '100%';
+            document.getElementById('health2').style.width = '100%';
+            document.getElementById('health1Text').textContent = '100 HP';
+            document.getElementById('health2Text').textContent = '100 HP';
+            
+            document.getElementById('player1Name').value = '';
+            document.getElementById('player2Name').value = '';
+            
+            renderFighterSelection();
+        }
+
+        async function onConfigChange(config) {
+            document.getElementById('gameTitle').textContent = config.game_title || defaultConfig.game_title;
+            document.getElementById('gameSubtitle').textContent = config.game_subtitle || defaultConfig.game_subtitle;
+            document.getElementById('startBtn').textContent = config.start_button_text || defaultConfig.start_button_text;
+            
+            const bgColor = config.background_color || defaultConfig.background_color;
+            const secondaryColor = config.secondary_surface_color || defaultConfig.secondary_surface_color;
+            document.body.style.background = `linear-gradient(180deg, ${bgColor} 0%, ${secondaryColor} 100%)`;
+            
+            const textColor = config.text_color || defaultConfig.text_color;
+            document.querySelectorAll('.welcome-screen p, .selection-title, .player-section h2, .fighter-name, .score, .countdown-name, .result-title').forEach(el => {
+                el.style.color = textColor;
+            });
+            
+            const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+            document.querySelectorAll('.start-btn, .restart-btn').forEach(btn => {
+                btn.style.background = `linear-gradient(135deg, ${primaryColor} 0%, #ff6348 100%)`;
+            });
+            document.querySelectorAll('.question-number').forEach(el => {
+                el.style.color = primaryColor;
+            });
+            
+            const secondaryActionColor = config.secondary_action_color || defaultConfig.secondary_action_color;
+            document.querySelectorAll('.ready-btn').forEach(btn => {
+                btn.style.background = `linear-gradient(135deg, ${textColor} 0%, #ff9ff3 100%)`;
+            });
+        }
+
+        if (window.elementSdk) {
+            window.elementSdk.init({
+                defaultConfig: defaultConfig,
+                onConfigChange: onConfigChange,
+                mapToCapabilities: (config) => ({
+                    recolorables: [
+                        {
+                            get: () => config.background_color || defaultConfig.background_color,
+                            set: (value) => {
+                                config.background_color = value;
+                                window.elementSdk.setConfig({ background_color: value });
+                            }
+                        },
+                        {
+                            get: () => config.secondary_surface_color || defaultConfig.secondary_surface_color,
+                            set: (value) => {
+                                config.secondary_surface_color = value;
+                                window.elementSdk.setConfig({ secondary_surface_color: value });
+                            }
+                        },
+                        {
+                            get: () => config.text_color || defaultConfig.text_color,
+                            set: (value) => {
+                                config.text_color = value;
+                                window.elementSdk.setConfig({ text_color: value });
+                            }
+                        },
+                        {
+                            get: () => config.primary_action_color || defaultConfig.primary_action_color,
+                            set: (value) => {
+                                config.primary_action_color = value;
+                                window.elementSdk.setConfig({ primary_action_color: value });
+                            }
+                        },
+                        {
+                            get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+                            set: (value) => {
+                                config.secondary_action_color = value;
+                                window.elementSdk.setConfig({ secondary_action_color: value });
+                            }
+                        }
+                    ],
+                    borderables: [],
+                    fontEditable: undefined,
+                    fontSizeable: undefined
+                }),
+                mapToEditPanelValues: (config) => new Map([
+                    ["game_title", config.game_title || defaultConfig.game_title],
+                    ["game_subtitle", config.game_subtitle || defaultConfig.game_subtitle],
+                    ["start_button_text", config.start_button_text || defaultConfig.start_button_text]
+                ])
+            });
+        }
+
+        initGame();
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'99de549854b5e9cd',t:'MTc2MzAzNzU1MS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
